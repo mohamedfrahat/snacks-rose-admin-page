@@ -14,10 +14,7 @@
             direction: rtl;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
-        }
+        .container { max-width: 1200px; margin: auto; }
 
         .card {
             background: #fff;
@@ -27,8 +24,7 @@
             margin-bottom: 20px;
         }
 
-        input,
-        select {
+        input, select {
             width: 100%;
             padding: 12px;
             margin: 10px 0;
@@ -50,9 +46,7 @@
             font-size: 15px;
         }
 
-        button:hover {
-            opacity: .9;
-        }
+        button:hover { opacity: .9; }
 
         table {
             width: 100%;
@@ -60,23 +54,15 @@
             background: #fff;
         }
 
-        th,
-        td {
+        th, td {
             border: 1px solid #ddd;
             padding: 10px;
             text-align: right;
             vertical-align: top;
         }
 
-        th {
-            background: #222;
-            color: white;
-            white-space: nowrap;
-        }
-
-        .hidden {
-            display: none;
-        }
+        th { background: #222; color: white; white-space: nowrap; }
+        .hidden { display: none; }
 
         .header {
             display: flex;
@@ -85,6 +71,39 @@
             margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 10px;
+        }
+
+        /* الفلتر بتاع الأوردرات */
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            background: #eee;
+            color: #333;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            border: 2px solid transparent;
+        }
+
+        .filter-btn.active {
+            background: #000;
+            color: #fff;
+            border-color: #000;
+        }
+
+        .filter-btn span {
+            background: #fff;
+            color: #000;
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 5px;
         }
 
         .status-select {
@@ -96,52 +115,17 @@
             cursor: pointer;
         }
 
-        /* ألوان الحالات */
-        .status-جديد {
-            background: #fff3cd;
-            color: #856404;
-        }
+        .status-جديد { background: #fff3cd; color: #856404; }
+        .status-قيد-التجهيز { background: #cce5ff; color: #004085; }
+        .status-في-الطريق { background: #e2d9f3; color: #4a1d7a; }
+        .status-تم-التوصيل { background: #d4edda; color: #155724; }
+        .status-ملغي { background: #f8d7da; color: #721c24; }
 
-        .status-قيد-التجهيز {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .status-تم-الشحن {
-            background: #e2d9f3;
-            color: #4a1d7a;
-        }
-
-        .status-تم-التوصيل {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-ملغي {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .items-list {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .items-list li {
-            padding: 2px 0;
-            border-bottom: 1px dashed #eee;
-        }
-
-        .items-list li:last-child {
-            border: none;
-        }
-
-        .phone-link {
-            color: #000;
-            font-weight: bold;
-            text-decoration: none;
-        }
+        .items-list { margin: 0; padding: 0; list-style: none; }
+        .items-list li { padding: 2px 0; border-bottom: 1px dashed #eee; }
+        .items-list li:last-child { border: none; }
+        .phone-link { color: #000; font-weight: bold; text-decoration: none; }
+        .no-orders { text-align: center; padding: 30px; color: #777; font-size: 18px; }
     </style>
 </head>
 
@@ -170,23 +154,34 @@
                 <p id="ordersCount">0 طلب</p>
             </div>
 
-            <div style="overflow-x:auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>رقم الطلب</th>
-                            <th>اسم العميل</th>
-                            <th>التليفون</th>
-                            <th>العنوان</th>
-                            <th>المنتجات</th>
-                            <th>الإجمالي</th>
-                            <th>الحالة</th>
-                            <th>تاريخ الطلب</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ordersTable"></tbody>
-                </table>
+            <!-- فلتر الأوردرات -->
+            <div class="filters" id="filters">
+                <button class="filter-btn active" data-filter="الكل" onclick="setFilter('الكل', this)">الكل <span id="count-الكل">0</span></button>
+                <button class="filter-btn" data-filter="جديد" onclick="setFilter('جديد', this)">جديد <span id="count-جديد">0</span></button>
+                <button class="filter-btn" data-filter="قيد التجهيز" onclick="setFilter('قيد التجهيز', this)">قيد التجهيز <span id="count-قيد التجهيز">0</span></button>
+                <button class="filter-btn" data-filter="في الطريق" onclick="setFilter('في الطريق', this)">في الطريق <span id="count-في الطريق">0</span></button>
+                <button class="filter-btn" data-filter="تم التوصيل" onclick="setFilter('تم التوصيل', this)">تم التوصيل <span id="count-تم التوصيل">0</span></button>
+                <button class="filter-btn" data-filter="ملغي" onclick="setFilter('ملغي', this)">ملغي <span id="count-ملغي">0</span></button>
             </div>
+
+            <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>اسم العميل</th>
+                        <th>التليفون</th>
+                        <th>العنوان</th>
+                        <th>المنتجات</th>
+                        <th>الإجمالي</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الطلب</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTable"></tbody>
+            </table>
+            </div>
+            <div id="noOrders" class="card no-orders hidden">مفيش طلبات بالحالة دي</div>
         </div>
 
     </div>
@@ -199,7 +194,9 @@
             "sb_publishable_i94FivuBcG90O63DMcBIOQ_nXl-6Qcn"
         );
 
-        const STATUSES = ['جديد', 'قيد التجهيز', 'تم الشحن', 'تم التوصيل', 'ملغي'];
+        const STATUSES = ['جديد', 'قيد التجهيز', 'في الطريق', 'تم التوصيل', 'ملغي'];
+        let currentFilter = 'الكل';
+        let allOrders = [];
 
         function showDashboard() {
             document.getElementById('loginCard').classList.add('hidden');
@@ -212,9 +209,14 @@
             document.getElementById('dashboard').classList.add('hidden');
         }
 
+        // لو الحالة القديمة كانت تم الشحن نحولها لفي الطريق
+        function normalizeStatus(s) {
+            if (s === 'تم الشحن') return 'في الطريق';
+            return s || 'جديد';
+        }
+
         function formatItems(items) {
             if (!items) return '';
-            // لو Items جاي مصفوفة
             if (Array.isArray(items)) {
                 return `<ul class="items-list">${items.map(item => {
                     if (typeof item === 'string') return `<li>${item}</li>`;
@@ -224,7 +226,6 @@
                     return `<li>${name} ${qty ? ` - الكمية: ${qty}` : ''} ${price ? ` - ${price} ج` : ''}</li>`;
                 }).join('')}</ul>`;
             }
-            // لو جاي Object
             if (typeof items === 'object') {
                 return Object.entries(items).map(([k, v]) => `${k}: ${v}`).join('<br>');
             }
@@ -237,64 +238,40 @@
             return d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
         }
 
-        window.login = async () => {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value.trim();
-            const statusEl = document.getElementById('loginStatus');
-            statusEl.innerText = "جاري الدخول...";
-
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-            if (error) {
-                statusEl.innerText = "خطأ: " + error.message;
-                return;
-            }
-            statusEl.innerText = "";
-            showDashboard();
+        // دالة الفلتر بتاعة الأوردرات
+        window.setFilter = (status, btn) => {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderOrders();
         };
 
-        window.logout = async () => {
-            await supabase.auth.signOut();
-            location.reload();
-        };
+        function updateCounts() {
+            document.getElementById('count-الكل').innerText = allOrders.length;
+            STATUSES.forEach(s => {
+                const el = document.getElementById('count-' + s);
+                if (el) el.innerText = allOrders.filter(o => normalizeStatus(o.status) === s).length;
+            });
+            document.getElementById('ordersCount').innerText = `${allOrders.length} طلب - المعروض دلوقتي: ${currentFilter}`;
+        }
 
-        // دي الدالة اللي بتعدل الحالة لما تغيرها من القائمة
-        window.updateStatus = async (orderId, newStatus) => {
-            const { error } = await supabase
-                .from('orders')
-                .update({ status: newStatus })
-                .eq('id', orderId);
-
-            if (error) {
-                alert("خطأ في تعديل الحالة: " + error.message);
-                loadOrders();
-                return;
-            }
-            // مش محتاج تعمل Refresh، الحالة اتعدلت خلاص
-            const select = document.getElementById('status-' + orderId);
-            if (select) {
-                select.className = 'status-select status-' + newStatus.replaceAll(' ', '-');
-            }
-        };
-
-        window.loadOrders = async () => {
-            const { data, error } = await supabase
-                .from('orders')
-                .select('*')
-                .order('id', { ascending: false });
-
-            if (error) {
-                alert(error.message);
-                return;
-            }
-
-            document.getElementById('ordersCount').innerText = `${data.length} طلب`;
+        function renderOrders() {
+            const filtered = currentFilter === 'الكل'
+                ? allOrders
+                : allOrders.filter(o => normalizeStatus(o.status) === currentFilter);
 
             const table = document.getElementById('ordersTable');
+            const noOrders = document.getElementById('noOrders');
             table.innerHTML = '';
 
-            data.forEach(order => {
-                const currentStatus = order.status || 'جديد';
+            if (filtered.length === 0) {
+                noOrders.classList.remove('hidden');
+            } else {
+                noOrders.classList.add('hidden');
+            }
+
+            filtered.forEach(order => {
+                const currentStatus = normalizeStatus(order.status);
                 const options = STATUSES.map(s =>
                     `<option value="${s}" ${s === currentStatus ? 'selected' : ''}>${s}</option>`
                 ).join('');
@@ -315,6 +292,42 @@
 <td>${formatDate(order.created_at)}</td>
 </tr>`;
             });
+        }
+
+        window.login = async () => {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const statusEl = document.getElementById('loginStatus');
+            statusEl.innerText = "جاري الدخول...";
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) { statusEl.innerText = "خطأ: " + error.message; return; }
+            statusEl.innerText = "";
+            showDashboard();
+        };
+
+        window.logout = async () => {
+            await supabase.auth.signOut();
+            location.reload();
+        };
+
+        window.updateStatus = async (orderId, newStatus) => {
+            const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+            if (error) { alert("خطأ في تعديل الحالة: " + error.message); loadOrders(); return; }
+            const order = allOrders.find(o => o.id === orderId);
+            if (order) order.status = newStatus;
+            updateCounts();
+            renderOrders();
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.filter === currentFilter);
+            });
+        };
+
+        window.loadOrders = async () => {
+            const { data, error } = await supabase.from('orders').select('*').order('id', { ascending: false });
+            if (error) { alert(error.message); return; }
+            allOrders = data || [];
+            updateCounts();
+            renderOrders();
         };
 
         supabase.auth.onAuthStateChange((event, session) => {
@@ -328,5 +341,4 @@
     </script>
 
 </body>
-
 </html>
