@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snacks Rose Admin</title>
+    <title>لوحة تحكم سناكس روز</title>
 
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
             background: #f5f5f5;
             padding: 20px;
+            direction: rtl;
         }
 
         .container {
@@ -26,12 +27,16 @@
             margin-bottom: 20px;
         }
 
-        input {
+        input,
+        select {
             width: 100%;
             padding: 12px;
             margin: 10px 0;
             border: 1px solid #ccc;
             border-radius: 6px;
+            font-family: inherit;
+            font-size: 15px;
+            box-sizing: border-box;
         }
 
         button {
@@ -41,6 +46,8 @@
             color: #fff;
             border-radius: 6px;
             cursor: pointer;
+            font-family: inherit;
+            font-size: 15px;
         }
 
         button:hover {
@@ -57,12 +64,14 @@
         td {
             border: 1px solid #ddd;
             padding: 10px;
-            text-align: left;
+            text-align: right;
+            vertical-align: top;
         }
 
         th {
             background: #222;
             color: white;
+            white-space: nowrap;
         }
 
         .hidden {
@@ -74,6 +83,64 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-select {
+            width: auto;
+            min-width: 140px;
+            margin: 0;
+            padding: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ألوان الحالات */
+        .status-جديد {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-قيد-التجهيز {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-تم-الشحن {
+            background: #e2d9f3;
+            color: #4a1d7a;
+        }
+
+        .status-تم-التوصيل {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-ملغي {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .items-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .items-list li {
+            padding: 2px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .items-list li:last-child {
+            border: none;
+        }
+
+        .phone-link {
+            color: #000;
+            font-weight: bold;
+            text-decoration: none;
         }
     </style>
 </head>
@@ -83,114 +150,134 @@
     <div class="container">
 
         <div id="loginCard" class="card">
-
-            <h2>Admin Login</h2>
-
-            <input id="email" type="email" placeholder="Email" />
-
-            <input id="password" type="password" placeholder="Password" />
-
-            <button onclick="login()">
-                Login
-            </button>
-
+            <h2>دخول الأدمن - سناكس روز</h2>
+            <input id="email" type="email" placeholder="الإيميل" />
+            <input id="password" type="password" placeholder="الباسورد" />
+            <button onclick="login()">دخول</button>
             <p id="loginStatus"></p>
-
         </div>
 
         <div id="dashboard" class="hidden">
-
             <div class="header">
-
-                <h2>Orders Dashboard</h2>
-
+                <h2>لوحة الطلبات</h2>
                 <div>
-                    <button onclick="loadOrders()">
-                        Refresh
-                    </button>
-
-                    <button onclick="logout()">
-                        Logout
-                    </button>
+                    <button onclick="loadOrders()">تحديث</button>
+                    <button onclick="logout()">تسجيل خروج</button>
                 </div>
-
             </div>
 
             <div class="card">
-                <p id="ordersCount">0 Orders</p>
+                <p id="ordersCount">0 طلب</p>
             </div>
 
-            <table>
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Customer</th>
-                        <th>Phone</th>
-                        <th>Address</th>
-                        <th>Items</th>
-                        <th>Total</th>
-                        <th>Created At</th>
-                    </tr>
-                </thead>
-
-                <tbody id="ordersTable"></tbody>
-
-            </table>
-
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>اسم العميل</th>
+                            <th>التليفون</th>
+                            <th>العنوان</th>
+                            <th>المنتجات</th>
+                            <th>الإجمالي</th>
+                            <th>الحالة</th>
+                            <th>تاريخ الطلب</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable"></tbody>
+                </table>
+            </div>
         </div>
 
     </div>
 
     <script type="module">
-
-        import { createClient }
-            from "https://esm.sh/@supabase/supabase-js@2";
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
         const supabase = createClient(
             "https://lxpacuzywmjftnbfvoyp.supabase.co",
             "sb_publishable_i94FivuBcG90O63DMcBIOQ_nXl-6Qcn"
         );
 
+        const STATUSES = ['جديد', 'قيد التجهيز', 'تم الشحن', 'تم التوصيل', 'ملغي'];
+
+        function showDashboard() {
+            document.getElementById('loginCard').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            loadOrders();
+        }
+
+        function showLogin() {
+            document.getElementById('loginCard').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function formatItems(items) {
+            if (!items) return '';
+            // لو Items جاي مصفوفة
+            if (Array.isArray(items)) {
+                return `<ul class="items-list">${items.map(item => {
+                    if (typeof item === 'string') return `<li>${item}</li>`;
+                    const name = item.name || item.product || item.title || '';
+                    const qty = item.quantity || item.qty || item.count || '';
+                    const price = item.price || item.total || '';
+                    return `<li>${name} ${qty ? ` - الكمية: ${qty}` : ''} ${price ? ` - ${price} ج` : ''}</li>`;
+                }).join('')}</ul>`;
+            }
+            // لو جاي Object
+            if (typeof items === 'object') {
+                return Object.entries(items).map(([k, v]) => `${k}: ${v}`).join('<br>');
+            }
+            return items;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
         window.login = async () => {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const statusEl = document.getElementById('loginStatus');
+            statusEl.innerText = "جاري الدخول...";
 
-            const email =
-                document.getElementById('email').value;
-
-            const password =
-                document.getElementById('password').value;
-
-            const { error } =
-                await supabase.auth.signInWithPassword({
-                    email,
-                    password
-                });
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
 
             if (error) {
-                document.getElementById('loginStatus')
-                    .innerText = error.message;
+                statusEl.innerText = "خطأ: " + error.message;
                 return;
             }
-
-            document.getElementById('loginCard')
-                .classList.add('hidden');
-
-            document.getElementById('dashboard')
-                .classList.remove('hidden');
-
-            loadOrders();
+            statusEl.innerText = "";
+            showDashboard();
         };
 
         window.logout = async () => {
-
             await supabase.auth.signOut();
-
             location.reload();
+        };
 
+        // دي الدالة اللي بتعدل الحالة لما تغيرها من القائمة
+        window.updateStatus = async (orderId, newStatus) => {
+            const { error } = await supabase
+                .from('orders')
+                .update({ status: newStatus })
+                .eq('id', orderId);
+
+            if (error) {
+                alert("خطأ في تعديل الحالة: " + error.message);
+                loadOrders();
+                return;
+            }
+            // مش محتاج تعمل Refresh، الحالة اتعدلت خلاص
+            const select = document.getElementById('status-' + orderId);
+            if (select) {
+                select.className = 'status-select status-' + newStatus.replaceAll(' ', '-');
+            }
         };
 
         window.loadOrders = async () => {
-
             const { data, error } = await supabase
                 .from('orders')
                 .select('*')
@@ -201,51 +288,43 @@
                 return;
             }
 
-            document.getElementById('ordersCount')
-                .innerText =
-                `${data.length} Orders`;
+            document.getElementById('ordersCount').innerText = `${data.length} طلب`;
 
-            const table =
-                document.getElementById('ordersTable');
-
+            const table = document.getElementById('ordersTable');
             table.innerHTML = '';
 
             data.forEach(order => {
+                const currentStatus = order.status || 'جديد';
+                const options = STATUSES.map(s =>
+                    `<option value="${s}" ${s === currentStatus ? 'selected' : ''}>${s}</option>`
+                ).join('');
 
                 table.innerHTML += `
 <tr>
 <td>${order.id ?? ''}</td>
 <td>${order.customer_name ?? ''}</td>
-<td>${order.phone ?? ''}</td>
+<td><a class="phone-link" href="tel:${order.phone ?? ''}">${order.phone ?? ''}</a></td>
 <td>${order.address ?? ''}</td>
-<td><pre>${JSON.stringify(order.items, null, 2)}</pre></td>
-<td>${order.total ?? ''}</td>
-<td>${order.created_at ?? ''}</td>
-</tr>
-`;
-
+<td>${formatItems(order.items)}</td>
+<td><b>${order.total ?? ''} ج</b></td>
+<td>
+  <select id="status-${order.id}" class="status-select status-${currentStatus.replaceAll(' ', '-')}" onchange="updateStatus(${order.id}, this.value)">
+    ${options}
+  </select>
+</td>
+<td>${formatDate(order.created_at)}</td>
+</tr>`;
             });
-
         };
 
-        const {
-            data: { session }
-        }
-            =
-            await supabase.auth.getSession();
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (session) showDashboard();
+            else showLogin();
+        });
 
-        if (session) {
-
-            document.getElementById('loginCard')
-                .classList.add('hidden');
-
-            document.getElementById('dashboard')
-                .classList.remove('hidden');
-
-            loadOrders();
-
-        }
-
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) showDashboard();
+        else showLogin();
     </script>
 
 </body>
