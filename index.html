@@ -1,344 +1,326 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة تحكم سناكس روز</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم سناكس روز</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f5f5f5;padding:20px;direction:rtl;margin:0}
+.container{max-width:1200px;margin:auto}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 0 10px rgba(0,0,0,.08);margin-bottom:20px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-family:inherit;font-size:15px}
+textarea{resize:vertical;min-height:70px}
+button{padding:12px 20px;border:none;background:#000;color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;font-size:15px}
+button:hover{opacity:.9}
+button.ghost{background:#eee;color:#000}
+button.red{background:#c0392b}
+button.green{background:#1e7e34}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #ddd;padding:10px;text-align:right;vertical-align:top}
+th{background:#222;color:#fff;white-space:nowrap}
+.hidden{display:none}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{background:#fff;color:#000;border:2px solid #ddd;padding:11px 22px;border-radius:25px;font-weight:700}
+.tab-btn.active{background:#000;color:#fff;border-color:#000}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.filter-btn{background:#eee;color:#333;padding:10px 16px;border-radius:20px;font-size:14px;border:2px solid transparent;cursor:pointer}
+.filter-btn.active{background:#000;color:#fff;border-color:#000}
+.filter-btn span{background:#fff;color:#000;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:bold;margin-right:5px}
+.status-select{width:auto;min-width:140px;margin:0;padding:8px;font-weight:bold;cursor:pointer}
+.status-جديد{background:#fff3cd;color:#856404}
+.status-قيد-التجهيز{background:#cce5ff;color:#004085}
+.status-في-الطريق{background:#e2d9f3;color:#4a1d7a}
+.status-تم-التوصيل{background:#d4edda;color:#155724}
+.status-ملغي{background:#f8d7da;color:#721c24}
+.items-list{margin:0;padding:0;list-style:none}
+.items-list li{padding:2px 0;border-bottom:1px dashed #eee}
+.items-list li:last-child{border:none}
+.phone-link{color:#000;font-weight:bold;text-decoration:none}
+.no-orders{text-align:center;padding:30px;color:#777;font-size:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.form-grid .full{grid-column:1/-1}
+.prod-card{display:flex;gap:12px;align-items:flex-start;border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.prod-card img{width:70px;height:70px;object-fit:cover;border-radius:10px;background:#f5f5f5;flex:none}
+.prod-info{flex:1;min-width:0}
+.prod-info b{font-size:16px}
+.prod-info small{color:#777}
+.prod-actions{display:flex;gap:8px;flex-wrap:wrap}
+.prod-actions button{padding:8px 14px;font-size:14px}
+.order-card{display:none}
 
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-            background: #f5f5f5;
-            padding: 20px;
-            direction: rtl;
-        }
-
-        .container { max-width: 1200px; margin: auto; }
-
-        .card {
-            background: #fff;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, .1);
-            margin-bottom: 20px;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 15px;
-            box-sizing: border-box;
-        }
-
-        button {
-            padding: 12px 20px;
-            border: none;
-            background: #000;
-            color: #fff;
-            border-radius: 6px;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 15px;
-        }
-
-        button:hover { opacity: .9; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #fff;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: right;
-            vertical-align: top;
-        }
-
-        th { background: #222; color: white; white-space: nowrap; }
-        .hidden { display: none; }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        /* الفلتر بتاع الأوردرات */
-        .filters {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 15px;
-        }
-
-        .filter-btn {
-            background: #eee;
-            color: #333;
-            padding: 10px 16px;
-            border-radius: 20px;
-            font-size: 14px;
-            border: 2px solid transparent;
-        }
-
-        .filter-btn.active {
-            background: #000;
-            color: #fff;
-            border-color: #000;
-        }
-
-        .filter-btn span {
-            background: #fff;
-            color: #000;
-            padding: 1px 8px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            margin-right: 5px;
-        }
-
-        .status-select {
-            width: auto;
-            min-width: 140px;
-            margin: 0;
-            padding: 8px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .status-جديد { background: #fff3cd; color: #856404; }
-        .status-قيد-التجهيز { background: #cce5ff; color: #004085; }
-        .status-في-الطريق { background: #e2d9f3; color: #4a1d7a; }
-        .status-تم-التوصيل { background: #d4edda; color: #155724; }
-        .status-ملغي { background: #f8d7da; color: #721c24; }
-
-        .items-list { margin: 0; padding: 0; list-style: none; }
-        .items-list li { padding: 2px 0; border-bottom: 1px dashed #eee; }
-        .items-list li:last-child { border: none; }
-        .phone-link { color: #000; font-weight: bold; text-decoration: none; }
-        .no-orders { text-align: center; padding: 30px; color: #777; font-size: 18px; }
-    </style>
+/* ===== الموبايل ===== */
+@media(max-width:768px){
+  body{padding:10px}
+  .header h2{font-size:20px}
+  .header button{padding:10px 14px;font-size:14px}
+  .form-grid{grid-template-columns:1fr}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .tab-btn{white-space:nowrap;flex:none}
+  .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+  .filter-btn{white-space:nowrap;flex:none}
+  /* الطلبات تبقى كروت مش جدول */
+  .table-wrap table{display:none}
+  .order-card{display:block;background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 0 8px rgba(0,0,0,.06)}
+  .order-card .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .order-card .top b{font-size:16px}
+  .order-card p{margin:6px 0;color:#444}
+  .order-card .status-select{width:100%;margin-top:8px}
+  .prod-card{flex-direction:column}
+  .prod-card img{width:100%;height:160px}
+  .prod-actions{width:100%}
+  .prod-actions button{flex:1}
+  .card{padding:14px}
+}
+</style>
 </head>
-
 <body>
+<div class="container">
 
-    <div class="container">
+<div id="loginCard" class="card">
+<h2>دخول الأدمن - سناكس روز</h2>
+<input id="email" type="email" placeholder="الإيميل" />
+<input id="password" type="password" placeholder="الباسورد" />
+<button onclick="login()">دخول</button>
+<p id="loginStatus"></p>
+</div>
 
-        <div id="loginCard" class="card">
-            <h2>دخول الأدمن - سناكس روز</h2>
-            <input id="email" type="email" placeholder="الإيميل" />
-            <input id="password" type="password" placeholder="الباسورد" />
-            <button onclick="login()">دخول</button>
-            <p id="loginStatus"></p>
-        </div>
+<div id="dashboard" class="hidden">
+<div class="header">
+<h2>لوحة تحكم سناكس روز</h2>
+<div>
+<button class="ghost" onclick="loadAll()">تحديث</button>
+<button class="ghost" onclick="logout()">تسجيل خروج</button>
+</div>
+</div>
 
-        <div id="dashboard" class="hidden">
-            <div class="header">
-                <h2>لوحة الطلبات</h2>
-                <div>
-                    <button onclick="loadOrders()">تحديث</button>
-                    <button onclick="logout()">تسجيل خروج</button>
-                </div>
-            </div>
+<div class="tabs">
+<button class="tab-btn active" id="tabBtn-orders" onclick="switchTab('orders')">📦 الطلبات</button>
+<button class="tab-btn" id="tabBtn-products" onclick="switchTab('products')">🛍️ المنتجات</button>
+</div>
 
-            <div class="card">
-                <p id="ordersCount">0 طلب</p>
-            </div>
+<!-- ===== الطلبات ===== -->
+<div id="tab-orders">
+<div class="card"><p id="ordersCount" style="margin:0">0 طلب</p></div>
+<div class="filters" id="filters">
+<button class="filter-btn active" data-filter="الكل" onclick="setFilter('الكل', this)">الكل <span id="count-الكل">0</span></button>
+<button class="filter-btn" data-filter="جديد" onclick="setFilter('جديد', this)">جديد <span id="count-جديد">0</span></button>
+<button class="filter-btn" data-filter="قيد التجهيز" onclick="setFilter('قيد التجهيز', this)">قيد التجهيز <span id="count-قيد التجهيز">0</span></button>
+<button class="filter-btn" data-filter="في الطريق" onclick="setFilter('في الطريق', this)">في الطريق <span id="count-في الطريق">0</span></button>
+<button class="filter-btn" data-filter="تم التوصيل" onclick="setFilter('تم التوصيل', this)">تم التوصيل <span id="count-تم التوصيل">0</span></button>
+<button class="filter-btn" data-filter="ملغي" onclick="setFilter('ملغي', this)">ملغي <span id="count-ملغي">0</span></button>
+</div>
 
-            <!-- فلتر الأوردرات -->
-            <div class="filters" id="filters">
-                <button class="filter-btn active" data-filter="الكل" onclick="setFilter('الكل', this)">الكل <span id="count-الكل">0</span></button>
-                <button class="filter-btn" data-filter="جديد" onclick="setFilter('جديد', this)">جديد <span id="count-جديد">0</span></button>
-                <button class="filter-btn" data-filter="قيد التجهيز" onclick="setFilter('قيد التجهيز', this)">قيد التجهيز <span id="count-قيد التجهيز">0</span></button>
-                <button class="filter-btn" data-filter="في الطريق" onclick="setFilter('في الطريق', this)">في الطريق <span id="count-في الطريق">0</span></button>
-                <button class="filter-btn" data-filter="تم التوصيل" onclick="setFilter('تم التوصيل', this)">تم التوصيل <span id="count-تم التوصيل">0</span></button>
-                <button class="filter-btn" data-filter="ملغي" onclick="setFilter('ملغي', this)">ملغي <span id="count-ملغي">0</span></button>
-            </div>
+<div class="table-wrap" style="overflow-x:auto;">
+<table>
+<thead><tr><th>رقم الطلب</th><th>اسم العميل</th><th>التليفون</th><th>العنوان</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>تاريخ الطلب</th></tr></thead>
+<tbody id="ordersTable"></tbody>
+</table>
+</div>
+<div id="ordersCards"></div>
+<div id="noOrders" class="card no-orders hidden">مفيش طلبات بالحالة دي</div>
+</div>
 
-            <div style="overflow-x:auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>رقم الطلب</th>
-                        <th>اسم العميل</th>
-                        <th>التليفون</th>
-                        <th>العنوان</th>
-                        <th>المنتجات</th>
-                        <th>الإجمالي</th>
-                        <th>الحالة</th>
-                        <th>تاريخ الطلب</th>
-                    </tr>
-                </thead>
-                <tbody id="ordersTable"></tbody>
-            </table>
-            </div>
-            <div id="noOrders" class="card no-orders hidden">مفيش طلبات بالحالة دي</div>
-        </div>
+<!-- ===== المنتجات ===== -->
+<div id="tab-products" class="hidden">
+<div class="card">
+<h3 style="margin-top:0" id="prodFormTitle">➕ منتج جديد</h3>
+<div class="form-grid">
+<input id="p-name" placeholder="اسم المنتج *" />
+<select id="p-category">
+<option>فواكه مجففة</option><option>مكسرات</option><option>شوكولاتات وتسالي</option><option>عروض</option>
+</select>
+<input id="p-price" type="number" placeholder="سعر الكيلو بالجنيه *" />
+<input id="p-sizes" placeholder="الأوزان بالجرام، مثال: 500,1000 (سيبها فاضية للأوزان العادية)" />
+<input id="p-image" placeholder="لينك صورة المنتج (اختياري)" />
+<input id="p-sort" type="number" placeholder="ترتيب الظهور" />
+<textarea id="p-desc" class="full" placeholder="وصف المنتج"></textarea>
+<label class="full" style="display:flex;gap:8px;align-items:center"><input id="p-active" type="checkbox" checked style="width:auto"> ظاهر في المتجر</label>
+</div>
+<input type="hidden" id="p-id" />
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="green" onclick="saveProduct()">💾 حفظ المنتج</button>
+<button class="ghost" onclick="resetProductForm()">إلغاء / منتج جديد</button>
+</div>
+<p id="prodStatus"></p>
+</div>
 
+<div class="card">
+<h3 style="margin-top:0">المنتجات (<span id="productsCount">0</span>)</h3>
+<div id="productsList"></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabaseClient = createClient("https://lxpacuzywmjftnbfvoyp.supabase.co","sb_publishable_i94FivuBcG90O63DMcBIOQ_nXl-6Qcn");
+
+const STATUSES = ['جديد','قيد التجهيز','في الطريق','تم التوصيل','ملغي'];
+let currentFilter='الكل', allOrders=[], allProducts=[], currentTab='orders';
+
+function showDashboard(){ document.getElementById('loginCard').classList.add('hidden'); document.getElementById('dashboard').classList.remove('hidden'); loadAll(); }
+function showLogin(){ document.getElementById('loginCard').classList.remove('hidden'); document.getElementById('dashboard').classList.add('hidden'); }
+
+window.switchTab = (tab) => {
+  currentTab=tab;
+  document.getElementById('tab-orders').classList.toggle('hidden', tab!=='orders');
+  document.getElementById('tab-products').classList.toggle('hidden', tab!=='products');
+  document.getElementById('tabBtn-orders').classList.toggle('active', tab==='orders');
+  document.getElementById('tabBtn-products').classList.toggle('active', tab==='products');
+  if(tab==='products') loadProducts();
+  if(tab==='orders') loadOrders();
+};
+window.loadAll = async () => { await loadOrders(); await loadProducts(); };
+
+function normalizeStatus(s){ if(s==='تم الشحن') return 'في الطريق'; return s||'جديد'; }
+function formatItems(items){
+  if(!items) return '';
+  if(Array.isArray(items)) return `<ul class="items-list">${items.map(item=>{
+    if(typeof item==='string') return `<li>${item}</li>`;
+    const name=item.name||item.product||item.title||'';
+    const qty=item.quantity||item.qty||item.count||item.q||'';
+    const g=item.g||'';
+    const price=item.price||'';
+    return `<li>${name} ${g?` - ${g} جم`:''} ${qty?` × ${qty}`:''} ${price?` - ${price} ج`:''}</li>`;
+  }).join('')}</ul>`;
+  if(typeof items==='object') return Object.entries(items).map(([k,v])=>`${k}: ${v}`).join('<br>');
+  return items;
+}
+function formatDate(d){ if(!d) return ''; return new Date(d).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}); }
+
+// ===== الطلبات =====
+window.setFilter=(status,btn)=>{ currentFilter=status; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); renderOrders(); };
+function updateCounts(){
+  document.getElementById('count-الكل').innerText=allOrders.length;
+  STATUSES.forEach(s=>{ const el=document.getElementById('count-'+s); if(el) el.innerText=allOrders.filter(o=>normalizeStatus(o.status)===s).length; });
+  document.getElementById('ordersCount').innerText=`${allOrders.length} طلب - المعروض دلوقتي: ${currentFilter}`;
+}
+function renderOrders(){
+  const filtered=currentFilter==='الكل'?allOrders:allOrders.filter(o=>normalizeStatus(o.status)===currentFilter);
+  const table=document.getElementById('ordersTable');
+  const cards=document.getElementById('ordersCards');
+  const noOrders=document.getElementById('noOrders');
+  table.innerHTML=''; cards.innerHTML='';
+  noOrders.classList.toggle('hidden', filtered.length!==0);
+  filtered.forEach(order=>{
+    const cs=normalizeStatus(order.status);
+    const options=STATUSES.map(s=>`<option value="${s}" ${s===cs?'selected':''}>${s}</option>`).join('');
+    table.innerHTML+=`<tr><td>${order.id??''}</td><td>${order.customer_name??''}</td><td><a class="phone-link" href="tel:${order.phone??''}">${order.phone??''}</a></td><td>${order.address??''}</td><td>${formatItems(order.items)}</td><td><b>${order.total??''} ج</b></td><td><select class="status-select status-${cs.replaceAll(' ','-')}" onchange="updateStatus(${order.id}, this.value)">${options}</select></td><td>${formatDate(order.created_at)}</td></tr>`;
+    cards.innerHTML+=`<div class="order-card"><div class="top"><b>#${order.id} • ${order.customer_name??''}</b><b>${order.total??''} ج</b></div><p>📞 <a class="phone-link" href="tel:${order.phone??''}">${order.phone??''}</a></p><p>📍 ${order.address??''}</p><div>${formatItems(order.items)}</div><p style="color:#888;font-size:13px">${formatDate(order.created_at)}</p><select class="status-select status-${cs.replaceAll(' ','-')}" onchange="updateStatus(${order.id}, this.value)">${options}</select></div>`;
+  });
+}
+window.updateStatus=async(orderId,newStatus)=>{
+  const {error}=await supabaseClient.from('orders').update({status:newStatus}).eq('id',orderId);
+  if(error){ alert("خطأ في تعديل الحالة: "+error.message); loadOrders(); return; }
+  const o=allOrders.find(x=>x.id===orderId); if(o) o.status=newStatus;
+  updateCounts(); renderOrders();
+};
+window.loadOrders=async()=>{
+  const {data,error}=await supabaseClient.from('orders').select('*').order('id',{ascending:false});
+  if(error){ alert(error.message); return; }
+  allOrders=data||[]; updateCounts(); renderOrders();
+};
+
+// ===== المنتجات =====
+function renderProducts(){
+  document.getElementById('productsCount').innerText=allProducts.length;
+  const list=document.getElementById('productsList');
+  if(!allProducts.length){ list.innerHTML='<p style="color:#777;text-align:center">مفيش منتجات لسه، ضيف أول منتج من فوق</p>'; return; }
+  list.innerHTML=allProducts.map(p=>`
+  <div class="prod-card">
+    ${p.image_url?`<img src="${p.image_url}" alt="">`:`<div style="width:70px;height:70px;border-radius:10px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none">🍫</div>`}
+    <div class="prod-info">
+      <b>${p.name} ${!p.is_active?' <span style="color:#c0392b;font-size:12px">(مخفي)</span>':''}</b><br>
+      <small>${p.category} • سعر الكيلو: <b style="color:#000">${p.price_per_kilo} ج</b> ${p.sizes?` • أوزان: ${p.sizes}`:''}</small><br>
+      <small>${p.description||''}</small>
     </div>
+    <div class="prod-actions">
+      <button onclick="editProduct(${p.id})">✏️ تعديل</button>
+      <button class="ghost" onclick="toggleProduct(${p.id}, ${!p.is_active})">${p.is_active?'👁️ إخفاء':'👁️ إظهار'}</button>
+      <button class="red" onclick="deleteProduct(${p.id})">🗑️ حذف</button>
+    </div>
+  </div>`).join('');
+}
+window.loadProducts=async()=>{
+  const {data,error}=await supabaseClient.from('products').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
+  if(error){ alert(error.message); return; }
+  allProducts=data||[]; renderProducts();
+};
+window.editProduct=(id)=>{
+  const p=allProducts.find(x=>x.id===id); if(!p) return;
+  document.getElementById('p-id').value=p.id;
+  document.getElementById('p-name').value=p.name||'';
+  document.getElementById('p-desc').value=p.description||'';
+  document.getElementById('p-category').value=p.category||'مكسرات';
+  document.getElementById('p-price').value=p.price_per_kilo??'';
+  document.getElementById('p-sizes').value=p.sizes||'';
+  document.getElementById('p-image').value=p.image_url||'';
+  document.getElementById('p-sort').value=p.sort_order??'';
+  document.getElementById('p-active').checked=!!p.is_active;
+  document.getElementById('prodFormTitle').innerText='✏️ تعديل: '+p.name;
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+window.resetProductForm=()=>{
+  document.getElementById('p-id').value='';
+  ['p-name','p-desc','p-price','p-sizes','p-image','p-sort'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-category').value='مكسرات';
+  document.getElementById('p-active').checked=true;
+  document.getElementById('prodFormTitle').innerText='➕ منتج جديد';
+  document.getElementById('prodStatus').innerText='';
+};
+window.saveProduct=async()=>{
+  const id=document.getElementById('p-id').value;
+  const name=document.getElementById('p-name').value.trim();
+  const price=Number(document.getElementById('p-price').value);
+  if(!name || !(price>0)){ alert('اكتب اسم المنتج وسعر الكيلو'); return; }
+  const payload={
+    name,
+    description:document.getElementById('p-desc').value.trim(),
+    category:document.getElementById('p-category').value,
+    price_per_kilo:price,
+    sizes:document.getElementById('p-sizes').value.trim(),
+    image_url:document.getElementById('p-image').value.trim(),
+    sort_order:Number(document.getElementById('p-sort').value)||0,
+    is_active:document.getElementById('p-active').checked
+  };
+  document.getElementById('prodStatus').innerText='جارٍ الحفظ...';
+  let error;
+  if(id){ ({error}=await supabaseClient.from('products').update(payload).eq('id',Number(id))); }
+  else{ ({error}=await supabaseClient.from('products').insert([payload])); }
+  if(error){ document.getElementById('prodStatus').innerText='خطأ: '+error.message; return; }
+  document.getElementById('prodStatus').innerText='تم الحفظ ✓';
+  resetProductForm(); loadProducts();
+};
+window.deleteProduct=async(id)=>{
+  const p=allProducts.find(x=>x.id===id);
+  if(!confirm(`متأكد تحذف "${p?.name||''}"؟`)) return;
+  const {error}=await supabaseClient.from('products').delete().eq('id',id);
+  if(error){ alert(error.message); return; }
+  loadProducts();
+};
+window.toggleProduct=async(id,newVal)=>{
+  const {error}=await supabaseClient.from('products').update({is_active:newVal}).eq('id',id);
+  if(error){ alert(error.message); return; }
+  loadProducts();
+};
 
-    <script type="module">
-        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-        const supabase = createClient(
-            "https://lxpacuzywmjftnbfvoyp.supabase.co",
-            "sb_publishable_i94FivuBcG90O63DMcBIOQ_nXl-6Qcn"
-        );
-
-        const STATUSES = ['جديد', 'قيد التجهيز', 'في الطريق', 'تم التوصيل', 'ملغي'];
-        let currentFilter = 'الكل';
-        let allOrders = [];
-
-        function showDashboard() {
-            document.getElementById('loginCard').classList.add('hidden');
-            document.getElementById('dashboard').classList.remove('hidden');
-            loadOrders();
-        }
-
-        function showLogin() {
-            document.getElementById('loginCard').classList.remove('hidden');
-            document.getElementById('dashboard').classList.add('hidden');
-        }
-
-        // لو الحالة القديمة كانت تم الشحن نحولها لفي الطريق
-        function normalizeStatus(s) {
-            if (s === 'تم الشحن') return 'في الطريق';
-            return s || 'جديد';
-        }
-
-        function formatItems(items) {
-            if (!items) return '';
-            if (Array.isArray(items)) {
-                return `<ul class="items-list">${items.map(item => {
-                    if (typeof item === 'string') return `<li>${item}</li>`;
-                    const name = item.name || item.product || item.title || '';
-                    const qty = item.quantity || item.qty || item.count || '';
-                    const price = item.price || item.total || '';
-                    return `<li>${name} ${qty ? ` - الكمية: ${qty}` : ''} ${price ? ` - ${price} ج` : ''}</li>`;
-                }).join('')}</ul>`;
-            }
-            if (typeof items === 'object') {
-                return Object.entries(items).map(([k, v]) => `${k}: ${v}`).join('<br>');
-            }
-            return items;
-        }
-
-        function formatDate(dateStr) {
-            if (!dateStr) return '';
-            const d = new Date(dateStr);
-            return d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
-        }
-
-        // دالة الفلتر بتاعة الأوردرات
-        window.setFilter = (status, btn) => {
-            currentFilter = status;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            renderOrders();
-        };
-
-        function updateCounts() {
-            document.getElementById('count-الكل').innerText = allOrders.length;
-            STATUSES.forEach(s => {
-                const el = document.getElementById('count-' + s);
-                if (el) el.innerText = allOrders.filter(o => normalizeStatus(o.status) === s).length;
-            });
-            document.getElementById('ordersCount').innerText = `${allOrders.length} طلب - المعروض دلوقتي: ${currentFilter}`;
-        }
-
-        function renderOrders() {
-            const filtered = currentFilter === 'الكل'
-                ? allOrders
-                : allOrders.filter(o => normalizeStatus(o.status) === currentFilter);
-
-            const table = document.getElementById('ordersTable');
-            const noOrders = document.getElementById('noOrders');
-            table.innerHTML = '';
-
-            if (filtered.length === 0) {
-                noOrders.classList.remove('hidden');
-            } else {
-                noOrders.classList.add('hidden');
-            }
-
-            filtered.forEach(order => {
-                const currentStatus = normalizeStatus(order.status);
-                const options = STATUSES.map(s =>
-                    `<option value="${s}" ${s === currentStatus ? 'selected' : ''}>${s}</option>`
-                ).join('');
-
-                table.innerHTML += `
-<tr>
-<td>${order.id ?? ''}</td>
-<td>${order.customer_name ?? ''}</td>
-<td><a class="phone-link" href="tel:${order.phone ?? ''}">${order.phone ?? ''}</a></td>
-<td>${order.address ?? ''}</td>
-<td>${formatItems(order.items)}</td>
-<td><b>${order.total ?? ''} ج</b></td>
-<td>
-  <select id="status-${order.id}" class="status-select status-${currentStatus.replaceAll(' ', '-')}" onchange="updateStatus(${order.id}, this.value)">
-    ${options}
-  </select>
-</td>
-<td>${formatDate(order.created_at)}</td>
-</tr>`;
-            });
-        }
-
-        window.login = async () => {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value.trim();
-            const statusEl = document.getElementById('loginStatus');
-            statusEl.innerText = "جاري الدخول...";
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) { statusEl.innerText = "خطأ: " + error.message; return; }
-            statusEl.innerText = "";
-            showDashboard();
-        };
-
-        window.logout = async () => {
-            await supabase.auth.signOut();
-            location.reload();
-        };
-
-        window.updateStatus = async (orderId, newStatus) => {
-            const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
-            if (error) { alert("خطأ في تعديل الحالة: " + error.message); loadOrders(); return; }
-            const order = allOrders.find(o => o.id === orderId);
-            if (order) order.status = newStatus;
-            updateCounts();
-            renderOrders();
-            document.querySelectorAll('.filter-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.filter === currentFilter);
-            });
-        };
-
-        window.loadOrders = async () => {
-            const { data, error } = await supabase.from('orders').select('*').order('id', { ascending: false });
-            if (error) { alert(error.message); return; }
-            allOrders = data || [];
-            updateCounts();
-            renderOrders();
-        };
-
-        supabase.auth.onAuthStateChange((event, session) => {
-            if (session) showDashboard();
-            else showLogin();
-        });
-
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) showDashboard();
-        else showLogin();
-    </script>
-
+// ===== Login =====
+window.login=async()=>{
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value.trim();
+  const st=document.getElementById('loginStatus'); st.innerText="جاري الدخول...";
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){ st.innerText="خطأ: "+error.message; return; }
+  st.innerText=""; showDashboard();
+};
+window.logout=async()=>{ await supabaseClient.auth.signOut(); location.reload(); };
+supabaseClient.auth.onAuthStateChange((e,s)=>{ if(s) showDashboard(); else showLogin(); });
+const {data:{session}}=await supabaseClient.auth.getSession();
+if(session) showDashboard(); else showLogin();
+</script>
 </body>
 </html>
